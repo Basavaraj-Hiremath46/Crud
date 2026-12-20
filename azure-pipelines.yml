@@ -37,3 +37,18 @@ steps:
       failTaskOnFailedTests: true
       testRunTitle: 'Java Application Tests'
     displayName: 'Publish Test Results'
+
+  # Step 5: Copy WAR file to artifact staging directory
+  - task: CopyFiles@2
+    inputs:
+      Contents: '**/*.war'
+      TargetFolder: '$(Build.ArtifactStagingDirectory)'
+    displayName: 'Copy WAR File'
+
+  # Step 6: Publish build artifacts
+  - task: PublishBuildArtifacts@1
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+      ArtifactName: 'warfile'
+      publishLocation: 'Container'
+    displayName: 'Publish WAR Artifact'
