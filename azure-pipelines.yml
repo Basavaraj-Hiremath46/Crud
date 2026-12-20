@@ -14,21 +14,24 @@ steps:
       jdkSourceOption: 'PreInstalled'
     displayName: 'Set up JDK 17'
 
-  # Step 2: Verify Java and Maven versions
+  # Step 2: Verify Java and Maven
   - script: |
-      echo "Checking Java version..."
       java -version
-
-      echo "Checking Maven version..."
       mvn -version
     displayName: 'Verify Java and Maven'
 
   # Step 3: Build Spring Boot application
   - script: |
-      mvn clean verify
+      mvn clean package
     displayName: 'Maven Build'
 
-  # Step 4: Publish test results
+  # Step 4: Check generated JAR
+  - script: |
+      echo "Checking target folder..."
+      ls -lh target/
+    displayName: 'Check JAR File'
+
+  # Step 5: Publish test results
   - task: PublishTestResults@2
     condition: succeededOrFailed()
     inputs:
@@ -38,17 +41,18 @@ steps:
       testRunTitle: 'Java Application Tests'
     displayName: 'Publish Test Results'
 
-  # Step 5: Copy WAR file to artifact staging directory
+  # Step 6: Copy JAR file
   - task: CopyFiles@2
     inputs:
-      Contents: '**/*.war'
+      SourceFolder: '$(Build.SourcesDirectory)/target'
+      Contents: '*.jar'
       TargetFolder: '$(Build.ArtifactStagingDirectory)'
-    displayName: 'Copy WAR File'
+    displayName: 'Copy JAR File'
 
-  # Step 6: Publish build artifacts
+  # Step 7: Publish build artifact
   - task: PublishBuildArtifacts@1
     inputs:
       PathtoPublish: '$(Build.ArtifactStagingDirectory)'
-      ArtifactName: 'warfile'
+      ArtifactName: 'jarfile'
       publishLocation: 'Container'
-    displayName: 'Publish WAR Artifact'
+    displayName: 'Publish JAR Artifact'
