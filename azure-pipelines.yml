@@ -1,0 +1,39 @@
+
+trigger:
+  - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+  # Step 1: Configure Java 17
+  - task: JavaToolInstaller@1
+    inputs:
+      versionSpec: '17'
+      jdkArchitectureOption: 'x64'
+      jdkSourceOption: 'PreInstalled'
+    displayName: 'Set up JDK 17'
+
+  # Step 2: Verify Java and Maven versions
+  - script: |
+      echo "Checking Java version..."
+      java -version
+
+      echo "Checking Maven version..."
+      mvn -version
+    displayName: 'Verify Java and Maven'
+
+  # Step 3: Build Spring Boot application
+  - script: |
+      mvn clean verify
+    displayName: 'Maven Build'
+
+  # Step 4: Publish test results
+  - task: PublishTestResults@2
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: 'JUnit'
+      testResultsFiles: '**/surefire-reports/TEST-*.xml'
+      failTaskOnFailedTests: true
+      testRunTitle: 'Java Application Tests'
+    displayName: 'Publish Test Results'
